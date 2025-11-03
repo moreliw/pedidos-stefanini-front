@@ -1,0 +1,52 @@
+.modern-data-table {
+  .mat-column-cliente,
+  .mat-column-nomeProduto {
+    th.table-header,
+    td.table-cell,
+    &.mat-header-cell,
+    &.mat-cell {
+      text-align: left !important;
+    }
+    .header-content,
+    .mat-sort-header-container {
+      justify-content: flex-start !important;
+    }
+  }
+
+  .mat-column-id,
+  .mat-column-valor,
+  .mat-column-valorTotal,
+  .mat-column-pago,
+  .mat-column-acoes,
+  .mat-column-preco,
+  .mat-column-status {
+    th.table-header,
+    td.table-cell,
+    &.mat-header-cell,
+    &.mat-cell {
+      text-align: center !important;
+    }
+    .header-content,
+    .mat-sort-header-container {
+      justify-content: center !important;
+    }
+  }
+
+  .mat-column-id {
+    width: clamp(64px, 7vw, 80px);
+  }
+  .mat-column-valor,
+  .mat-column-valorTotal {
+    width: clamp(100px, 10vw, 140px);
+  }
+  .mat-column-pago {
+    width: clamp(90px, 9vw, 120px);
+  }
+  .mat-column-acoes {
+    width: clamp(120px, 12vw, 160px);
+  }
+  .mat-column-cliente,
+  .mat-column-nomeProduto {
+    width: minmax(240px, auto);
+  }
+}

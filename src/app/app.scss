@@ -1,0 +1,21 @@
+.app-main {
+  min-height: calc(100vh - 64px);
+  background: #f8fafc;
+
+  @media (max-width: 768px) {
+    min-height: calc(100vh - 56px);
+  }
+}
+
+.app-container {
+  margin: 0 auto;
+  padding: 32px 24px;
+
+  @media (max-width: 768px) {
+    padding: 24px 16px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 16px 12px;
+  }
+}

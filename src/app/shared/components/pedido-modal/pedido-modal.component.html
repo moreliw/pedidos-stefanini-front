@@ -1,0 +1,193 @@
+<div class="pedido-modal">
+  <div mat-dialog-title class="modal-header">
+    <h2 class="modal-title">{{ isEditMode() ? 'Editar Pedido #' + pedidoId() : 'Novo Pedido' }}</h2>
+    <button mat-icon-button (click)="cancel()" class="close-btn">
+      <span>&times;</span>
+    </button>
+  </div>
+
+  <div mat-dialog-content class="modal-content">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="pedido-form">
+      <div class="form-section">
+        <h3 class="section-title">Informações do Cliente</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nome do Cliente <span class="required">*</span></label>
+            <input
+              class="form-input"
+              formControlName="nomeCliente"
+              placeholder="Digite o nome do cliente"
+              maxlength="100"
+            />
+            <span
+              class="error-message"
+              *ngIf="form.get('nomeCliente')?.invalid && form.get('nomeCliente')?.touched"
+            >
+              <span *ngIf="form.get('nomeCliente')?.hasError('required')">
+                Nome do cliente é obrigatório
+              </span>
+              <span *ngIf="form.get('nomeCliente')?.hasError('minlength')">
+                Nome deve ter pelo menos 2 caracteres
+              </span>
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email do Cliente <span class="required">*</span></label>
+            <input
+              class="form-input"
+              type="email"
+              formControlName="emailCliente"
+              placeholder="Digite o email do cliente"
+              maxlength="100"
+            />
+            <span
+              class="error-message"
+              *ngIf="form.get('emailCliente')?.invalid && form.get('emailCliente')?.touched"
+            >
+              <span *ngIf="form.get('emailCliente')?.hasError('required')">
+                Email do cliente é obrigatório
+              </span>
+              <span *ngIf="form.get('emailCliente')?.hasError('email')">
+                Email deve ter um formato válido
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="checkbox-group">
+            <label class="checkbox-container">
+              <input type="checkbox" formControlName="pago" class="checkbox-input" />
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-label">Pedido já foi pago</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">Itens do Pedido</h3>
+
+        <ng-container *ngIf="produtos$ | async as produtos; else carregandoProdutos">
+          <div class="add-item-section">
+            <div class="add-item-form">
+              <div class="form-group">
+                <label class="form-label">Produto <span class="required">*</span></label>
+                <select class="form-select" formControlName="idProduto">
+                  <option [value]="null">Selecione um produto...</option>
+                  <option *ngFor="let p of produtos" [value]="p.id">{{ p.nomeProduto }}</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Quantidade <span class="required">*</span></label>
+                <input
+                  class="form-input quantity-input"
+                  type="number"
+                  min="1"
+                  formControlName="quantidade"
+                  placeholder="1"
+                />
+              </div>
+
+              <button
+                type="button"
+                class="add-item-btn"
+                (click)="addItem(produtos)"
+                [disabled]="!form.get('idProduto')?.value || !form.get('quantidade')?.value"
+              >
+                Adicionar
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="itens().length > 0; else emptyItems" class="items-container">
+            <div class="items-list">
+              <div
+                *ngFor="let item of itens(); let i = index; trackBy: trackByIndex"
+                class="item-row"
+              >
+                <div class="item-info">
+                  <h4 class="item-name">{{ getProdutoNome(item.idProduto) }}</h4>
+                  <div class="item-details">
+                    <div class="quantity-info">
+                      <span>Qtd:</span>
+                      <span class="quantity-badge">{{ item.quantidade }}</span>
+                    </div>
+                    <div class="separator"></div>
+                    <div class="unit-price">
+                      Unitário:
+                      {{ getProdutoValor(item.idProduto) | currency : 'BRL' : 'symbol' : '1.2-2' }}
+                    </div>
+                  </div>
+                  <div class="item-value">
+                    {{ getItemTotal(item) | currency : 'BRL' : 'symbol' : '1.2-2' }}
+                  </div>
+                </div>
+                <button
+                  class="remove-btn"
+                  type="button"
+                  (click)="removeItem(i)"
+                  [attr.aria-label]="'Remover ' + getProdutoNome(item.idProduto)"
+                  title="Remover item"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div class="order-summary">
+              <div class="summary-row total-row">
+                <span class="summary-label">Total do Pedido:</span>
+                <span class="summary-value">{{
+                  getValorTotalSync(produtos) | currency : 'BRL'
+                }}</span>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #emptyItems>
+            <div class="items-list">
+              <div class="empty-state">
+                <span>Nenhum item adicionado ao pedido</span>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+
+        <ng-template #carregandoProdutos>
+          <div class="loading-products">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Carregando produtos...</p>
+          </div>
+        </ng-template>
+      </div>
+    </form>
+  </div>
+
+  <div mat-dialog-actions class="modal-actions">
+    <button
+      mat-button
+      type="button"
+      (click)="cancel()"
+      [disabled]="isSubmitting()"
+      class="cancel-button"
+    >
+      Cancelar
+    </button>
+
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="submit()"
+      [disabled]="isSubmitting() || !isPedidoFormValid() || itens().length === 0"
+      class="submit-button"
+    >
+      <mat-spinner *ngIf="isSubmitting()" diameter="20" class="button-spinner"></mat-spinner>
+      <span *ngIf="!isSubmitting()">Salvar Pedido</span>
+      <span *ngIf="isSubmitting()">Salvando...</span>
+    </button>
+  </div>
+</div>
