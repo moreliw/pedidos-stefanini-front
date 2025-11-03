@@ -77,8 +77,8 @@ export class PedidoModalComponent implements OnInit {
     ],
     emailCliente: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
     pago: [false],
-    idProduto: [null as number | null],
-    quantidade: [1, [Validators.min(1), Validators.max(999)]],
+    idProduto: [null as number | null, [Validators.required]],
+    quantidade: [1, [Validators.required, Validators.min(1), Validators.max(999)]],
   });
 
   ngOnInit() {
@@ -89,7 +89,10 @@ export class PedidoModalComponent implements OnInit {
     if (this.data?.isEdit && this.data?.pedido) {
       this.isEditMode.set(true);
       this.pedidoId.set(this.data.pedido.id);
-      this.loadPedidoData(this.data.pedido);
+      this.pedidosService.getPedido(this.data.pedido.id).subscribe({
+        next: (pedido) => this.loadPedidoData(pedido),
+        error: () => this.loadPedidoData(this.data.pedido),
+      });
     }
   }
 
@@ -138,7 +141,22 @@ export class PedidoModalComponent implements OnInit {
     const idProduto = idProdutoRaw ? Number(idProdutoRaw) : null;
     const quantidade = this.form.value.quantidade as number;
 
-    if (!idProduto || quantidade < 1) {
+    if (quantidade < 1) {
+      return;
+    }
+
+    if (!idProduto && this.itens().length > 0) {
+      const ultimoItem = this.itens()[this.itens().length - 1];
+      this.itens.update((list: CriarItemRequest[]) =>
+        list.map((item: CriarItemRequest, index: number) =>
+          index === list.length - 1 ? { ...item, quantidade: item.quantidade + quantidade } : item
+        )
+      );
+      this.form.patchValue({ quantidade: 1 });
+      return;
+    }
+
+    if (!idProduto) {
       return;
     }
 
@@ -214,8 +232,7 @@ export class PedidoModalComponent implements OnInit {
 
   async submit() {
     this.markFormGroupTouched();
-
-    if (this.form.invalid) {
+    if (!this.isPedidoFormValid()) {
       Swal.fire({
         title: 'Dados Incompletos',
         html: `

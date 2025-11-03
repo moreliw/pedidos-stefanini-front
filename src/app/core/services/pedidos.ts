@@ -16,7 +16,7 @@ export class Pedidos {
   }
 
   getPedido(id: number): Observable<PedidoDto> {
-    return this.http.get<PedidoDto>(`${this.baseUrl}/api/pedidos/${id}`);
+    return this.http.get<PedidoDto>(`${this.baseUrl}/api/Pedidos/${id}`);
   }
 
   criarPedido(request: CriarPedidoRequest): Observable<PedidoDto> {

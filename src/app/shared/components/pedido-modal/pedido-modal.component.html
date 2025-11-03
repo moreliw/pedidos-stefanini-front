@@ -13,56 +13,39 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Nome do Cliente <span class="required">*</span></label>
-            <input
-              class="form-input"
-              formControlName="nomeCliente"
-              placeholder="Digite o nome do cliente"
-              maxlength="100"
-            />
-            <span
-              class="error-message"
-              *ngIf="form.get('nomeCliente')?.invalid && form.get('nomeCliente')?.touched"
-            >
-              <span *ngIf="form.get('nomeCliente')?.hasError('required')">
+            <mat-form-field appearance="fill" class="form-field minimal-field">
+              <mat-label>Nome do Cliente</mat-label>
+              <input matInput formControlName="nomeCliente" placeholder="Digite o nome do cliente" maxlength="100" />
+              <mat-icon matSuffix class="field-icon">person</mat-icon>
+              <mat-error *ngIf="form.get('nomeCliente')?.hasError('required')">
                 Nome do cliente é obrigatório
-              </span>
-              <span *ngIf="form.get('nomeCliente')?.hasError('minlength')">
+              </mat-error>
+              <mat-error *ngIf="form.get('nomeCliente')?.hasError('minlength')">
                 Nome deve ter pelo menos 2 caracteres
-              </span>
-            </span>
+              </mat-error>
+            </mat-form-field>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Email do Cliente <span class="required">*</span></label>
-            <input
-              class="form-input"
-              type="email"
-              formControlName="emailCliente"
-              placeholder="Digite o email do cliente"
-              maxlength="100"
-            />
-            <span
-              class="error-message"
-              *ngIf="form.get('emailCliente')?.invalid && form.get('emailCliente')?.touched"
-            >
-              <span *ngIf="form.get('emailCliente')?.hasError('required')">
+            <mat-form-field appearance="fill" class="form-field minimal-field">
+              <mat-label>Email do Cliente</mat-label>
+              <input matInput type="email" formControlName="emailCliente" placeholder="Digite o email do cliente" maxlength="100" />
+              <mat-icon matSuffix class="field-icon">email</mat-icon>
+              <mat-error *ngIf="form.get('emailCliente')?.hasError('required')">
                 Email do cliente é obrigatório
-              </span>
-              <span *ngIf="form.get('emailCliente')?.hasError('email')">
+              </mat-error>
+              <mat-error *ngIf="form.get('emailCliente')?.hasError('email')">
                 Email deve ter um formato válido
-              </span>
-            </span>
+              </mat-error>
+            </mat-form-field>
           </div>
         </div>
 
         <div class="form-row">
-          <div class="checkbox-group">
-            <label class="checkbox-container">
-              <input type="checkbox" formControlName="pago" class="checkbox-input" />
-              <span class="checkbox-custom"></span>
-              <span class="checkbox-label">Pedido já foi pago</span>
-            </label>
+          <div class="form-group full-width">
+            <mat-checkbox formControlName="pago" class="payment-checkbox">
+              Pedido já foi pago
+            </mat-checkbox>
           </div>
         </div>
       </div>
@@ -74,29 +57,29 @@
           <div class="add-item-section">
             <div class="add-item-form">
               <div class="form-group">
-                <label class="form-label">Produto <span class="required">*</span></label>
-                <select class="form-select" formControlName="idProduto">
-                  <option [value]="null">Selecione um produto...</option>
-                  <option *ngFor="let p of produtos" [value]="p.id">{{ p.nomeProduto }}</option>
-                </select>
+                <mat-form-field appearance="fill" class="form-select minimal-field">
+                  <mat-label>Produto</mat-label>
+                  <mat-select formControlName="idProduto">
+                    <mat-option [value]="null">Selecione um produto...</mat-option>
+                    <mat-option *ngFor="let p of produtos" [value]="p.id">{{ p.nomeProduto }}</mat-option>
+                  </mat-select>
+                  <mat-icon matSuffix class="field-icon">inventory_2</mat-icon>
+                </mat-form-field>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Quantidade <span class="required">*</span></label>
-                <input
-                  class="form-input quantity-input"
-                  type="number"
-                  min="1"
-                  formControlName="quantidade"
-                  placeholder="1"
-                />
+                <mat-form-field appearance="fill" class="quantity-input minimal-field">
+                  <mat-label>Quantidade</mat-label>
+                  <input matInput type="number" min="1" formControlName="quantidade" placeholder="1" />
+                  <mat-icon matSuffix class="field-icon">tag</mat-icon>
+                </mat-form-field>
               </div>
 
               <button
                 type="button"
-                class="add-item-btn"
+                class="add-item-btn minimal-button"
                 (click)="addItem(produtos)"
-                [disabled]="!form.get('idProduto')?.value || !form.get('quantidade')?.value"
+                [disabled]="(form.get('idProduto')?.invalid && itens().length === 0) || form.get('quantidade')?.invalid"
               >
                 Adicionar
               </button>
